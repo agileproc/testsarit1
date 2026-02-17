@@ -1,0 +1,39 @@
+name: Enforce Branch Protection
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  protect-main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Protect Main Branch
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            
+            await github.rest.repos.updateBranchProtection({
+              owner,
+              repo,
+              branch: 'main',
+              required_pull_request_reviews: {
+                required_approving_review_count: 1,
+                dismiss_stale_reviews: true,
+                require_code_owner_reviews: false
+              },
+              enforce_admins: true,
+              allow_force_pushes: false,
+              allow_deletions: false,
+              required_status_checks: {
+                strict: true,
+                contexts: []
+              }
+            });
+            
+            console.log('Main branch is now protected!');
